@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <title>Lions Protocol – iPhone-optimiert (WhatsApp)</title>
+  <style>
+    :root{
+      --bg:#ffffff; --card:#f7f7f9; --text:#111111; --muted:#6b7280;
+      --accent:#3b82f6; --border:#e5e7eb; --btn:#f3f4f6; --btnText:#111111;
+    }
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color: transparent;}
+    .wrap{display:grid;grid-template-columns:1fr;gap:12px;padding:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px}
+    h2{margin:4px 0 10px 0;font-size:16px}
+    label{font-size:14px}
+    .muted{color:var(--muted);font-size:12px}
+    input,select,textarea,button{font-size:16px;color:var(--text);background:#ffffff;border:1px solid var(--border);border-radius:12px;padding:10px}
+    textarea{min-height:100px}
+    button{background:var(--btn);border:1px solid var(--border);color:var(--btnText);border-radius:12px;padding:10px 12px}
+    .btn-primary{background:var(--accent);border:none;color:white}
+    .btn-ghost{background:transparent;border:1px solid var(--border)}
+    .toolbar{position:sticky;top:0;z-index:10;background:var(--bg);padding-bottom:8px;border-bottom:1px solid var(--border);margin:-12px -12px 8px -12px}
+    .toolbar-inner{display:flex;gap:8px;overflow:auto;padding:12px}
+    .toolbar-inner > * {flex:0 0 auto}
+    .row{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .list button{align-self:flex-start;width:auto}
+    pre{white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.5;border:1px solid var(--border);border-radius:12px;padding:12px;background:#f7f7f9}
+    .pill{padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px}
+    .danger{background:#ef4444;border:none;color:white}
+    /* iPhone small screens: tighten layout */
+    @media (max-width: 420px){
+      .grid2{grid-template-columns:1fr}
+      .grid3{grid-template-columns:1fr}
+      input,select,textarea,button{font-size:16px}
+      h2{font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-inner">
+          <select id="preset" aria-label="Preset wählen">
+            <option value="">Preset …</option>
+            <option>Clubabend</option>
+            <option>Mitgliederversammlung</option>
+            <option>Zonensitzung</option>
+            <option>Außentermin</option>
+          </select>
+          <button id="copyBtn" class="btn-primary">Für WhatsApp kopieren</button>
+          <button id="saveBtn">Als Text Datei speichern</button>
+          <button id="exportBtn">Sichern</button>
+          <button id="importBtn">Laden</button>
+          <input type="file" id="fileInput" accept="application/json" class="hidden" style="display:none"/>
+          <button id="printBtn" class="btn-ghost">Drucken</button>
+          <button id="resetBtn" class="danger">Formular zurücksetzen</button>
+          <span class="pill">Auto-Speicher aktiv</span>
+        </div>
+      </div>
+
+      <h2>Kopfzeile</h2>
+      <div class="list">
+        <div class="row">
+          <label for="body">Körperschaft</label>
+          <div class="grid2">
+            <select id="body">
+              <option value="CLUB">Club</option>
+              <option value="ZONE">Zone</option>
+              <option value="DISTRIKT">Distrikt</option>
+              <option value="MD">Multi-Distrikt</option>
+            </select>
+            <input id="unitName" placeholder="Name (z.B. Lions Club Lübeck-Trave)">
+          </div>
+        </div>
+        <div class="row">
+          <label>Treffen / Typ</label>
+          <div class="grid2">
+            <select id="meetingType">
+              <option value="CLUBABEND">Clubabend</option>
+              <option value="MV">Mitgliederversammlung</option>
+              <option value="ZONENSITZUNG">Zonensitzung</option>
+              <option value="DV">Distriktversammlung</option>
+              <option value="MDV">Multi-Distrikt-Versammlung</option>
+              <option value="AEMTERUEBERGABE">Ämterübergabe</option>
+              <option value="AUSSENTERMIN">Außentermin</option>
+            </select>
+            <input id="sequence" placeholder="Nr./Bezug (optional)">
+          </div>
+        </div>
+        <div class="row">
+          <label>Datum & Zeit</label>
+          <div class="grid3">
+            <input type="date" id="date">
+            <input type="time" id="startTime" placeholder="Start">
+            <input type="time" id="endTime" placeholder="Ende">
+          </div>
+        </div>
+        <div class="row">
+          <label for="location">Ort</label>
+          <input id="location" placeholder="Ort / Adresse">
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Protokollführer</label>
+            <div class="grid2">
+              <input id="minuteName" placeholder="Name">
+              <input id="minuteRole" placeholder="Rolle (optional)" value="Protokollführer">
+            </div>
+          </div>
+          <div id="chairBox">
+            <label>Versammlungsleiter</label>
+            <div class="grid2">
+              <input id="chairName" placeholder="Name">
+              <input id="chairRole" placeholder="Rolle (optional)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Teilnahme</h2>
+      <div class="grid2">
+        <div>
+          <label>Anwesend</label>
+          <div id="attendees" class="list"></div>
+          <button data-add="attendees">Person hinzufügen</button>
+        </div>
+        <div>
+          <label>Entschuldigt</label>
+          <div id="excused" class="list"></div>
+          <button data-add="excused">Person hinzufügen</button>
+        </div>
+        <div>
+          <label>Gäste</label>
+          <div id="guests" class="list"></div>
+          <button data-add="guests">Person hinzufügen</button>
+        </div>
+        <div>
+          <label>Gastgeber</label>
+          <div class="grid2">
+            <input id="hostName" placeholder="Name">
+            <input id="hostRole" placeholder="Rolle (optional)" value="Gastgeber">
+          </div>
+        </div>
+      </div>
+
+      <div id="formalCard" class="card" style="margin-top:12px;">
+        <h2>Formalitäten</h2>
+        <div class="list">
+          <label><input type="checkbox" id="quorum"> Beschlussfähigkeit festgestellt</label>
+          <label><input type="checkbox" id="elections"> Wahlen durchgeführt</label>
+          <span class="muted">Nur sichtbar für MV/DV/MDV</span>
+        </div>
+      </div>
+
+      <h2>Tagesordnung / TOPs</h2>
+      <div id="agenda" class="list"></div>
+      <button id="addTop" class="btn-primary">TOP hinzufügen</button>
+
+      <h2>Beschlüsse</h2>
+      <div id="decisions" class="list"></div>
+      <button id="addDecision">Beschluss hinzufügen</button>
+
+      <h2>Aufgaben</h2>
+      <div class="list" id="tasksHeader">
+        <div class="grid3 muted"><div>Wer</div><div>Was</div><div>Fällig</div></div>
+      </div>
+      <div id="tasks" class="list"></div>
+      <button id="addTask">Aufgabe hinzufügen</button>
+
+      <h2>Anhänge & Verweise</h2>
+      <div id="attachments" class="list"></div>
+      <button id="addAttachment">Anhang hinzufügen</button>
+
+      <h2>Nächstes Treffen</h2>
+      <div class="grid3">
+        <input type="date" id="nextDate">
+        <input type="time" id="nextTime">
+        <input id="nextPlace" placeholder="Ort">
+      </div>
+      <div style="margin-top:8px">
+        <select id="nextType">
+          <option value="CLUBABEND">Clubabend</option>
+          <option value="MV">Mitgliederversammlung</option>
+          <option value="ZONENSITZUNG">Zonensitzung</option>
+          <option value="DV">Distriktversammlung</option>
+          <option value="MDV">Multi-Distrikt-Versammlung</option>
+          <option value="AEMTERUEBERGABE">Ämterübergabe</option>
+          <option value="AUSSENTERMIN">Außentermin</option>
+        </select>
+      </div>
+
+      <h2>Schlussformel</h2>
+      <textarea id="closingNote" placeholder="Mit Löwengrüßen,"></textarea>
+      <div class="muted">Tipp: „Sichern“ = JSON-Backup lokal; „Laden“ = Wiederherstellen.</div>
+    </div>
+
+    <div class="card">
+      <h2>Live-Vorschau (WhatsApp)</h2>
+      <pre id="preview"></pre>
+    </div>
+  </div>
+
+<script>
+// iOS-safe helpers for buttons (click + touch)
+function bindButton(el, handler){
+  const h = (ev)=>{ ev.preventDefault(); ev.stopPropagation(); handler(); };
+  el.addEventListener('click', h, {passive:false});
+  el.addEventListener('touchend', h, {passive:false});
+}
+
+const STORAGE_KEY = 'lions-protocol-ios-v1';
+const MEETING_LABEL = {CLUBABEND:'Clubabend', MV:'Mitgliederversammlung', ZONENSITZUNG:'Zonensitzung', DV:'Distriktversammlung', MDV:'Multi-Distrikt-Versammlung', AEMTERUEBERGABE:'Ämterübergabe', AUSSENTERMIN:'Außentermin'};
+const BODY_LABEL = { CLUB:'Club', ZONE:'Zone', DISTRIKT:'Distrikt', MD:'Multi-Distrikt' };
+
+const EMPTY = {
+  body:'CLUB', unitName:'Lions Club Lübeck-Trave', meetingType:'CLUBABEND', sequence:'',
+  date: new Date().toISOString().slice(0,10), startTime:'', endTime:'', location:'',
+  chair:{name:'', role:''}, minuteTaker:{name:'', role:'Protokollführer'},
+  attendees:[], excused:[], guests:[], host:{name:'', role:'Gastgeber'},
+  formal:{ quorumEstablished:false, elections:false },
+  agenda:[], decisions:[], tasks:[], attachments:[],
+  nextMeeting:{ date:'', time:'', place:'', type:'CLUBABEND' },
+  closingNote:'Mit Löwengrüßen,'
+};
+
+let state = load() || JSON.parse(JSON.stringify(EMPTY));
+
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch{} }
+function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch{ return null } }
+function el(id){ return document.getElementById(id); }
+function h(tag, attrs={}, children=[]){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==='class') e.className=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if(k==='html') e.innerHTML=v;
+    else e.setAttribute(k,v);
+  }
+  for(const c of children) e.appendChild(typeof c==='string'?document.createTextNode(c):c);
+  return e;
+}
+
+// Renderers
+function peopleEditor(containerId, arr){
+  const c = el(containerId); c.innerHTML='';
+  arr.forEach((p, i)=>{
+    const row = h('div', {class:'grid2'});
+    const name = h('input', {placeholder:'Name', value:p.name||''});
+    const role = h('input', {placeholder:'Rolle (optional)', value:p.role||''});
+    name.addEventListener('input', ()=>{ p.name=name.value; preview(); });
+    role.addEventListener('input', ()=>{ p.role=role.value; preview(); });
+    const del = h('button',{},['Löschen']);
+    bindButton(del, ()=>{ arr.splice(i,1); render(); });
+    row.appendChild(name); row.appendChild(role);
+    c.appendChild(h('div',{class:'list'},[row, del]));
+  });
+}
+function agendaEditor(){
+  const c = el('agenda'); c.innerHTML='';
+  state.agenda.forEach((a, i)=>{
+    const title = h('input',{placeholder:'Titel', value:a.title||''});
+    const notes = h('textarea',{placeholder:'Kurzprotokoll / Notizen'}); notes.value=a.notes||'';
+    title.addEventListener('input', ()=>{ a.title=title.value; preview(); });
+    notes.addEventListener('input', ()=>{ a.notes=notes.value; preview(); });
+    const decWrap = h('div',{class:'list'});
+    (a.decisions||[]).forEach((d, j)=>{
+      const row = h('div',{class:'grid2'});
+      const inp = h('input',{placeholder:'Beschluss / Entscheidung', value:d});
+      inp.addEventListener('input',()=>{ a.decisions[j]=inp.value; preview(); });
+      const del = h('button',{},['Entscheidung Löschen']); // <- umbenannt
+      bindButton(del, ()=>{ a.decisions.splice(j,1); render(); });
+      row.appendChild(inp);
+      decWrap.appendChild(h('div',{class:'list'},[row, del]));
+    });
+    const addDec = h('button',{},['Entscheidung hinzufügen']);
+    bindButton(addDec, ()=>{ a.decisions=a.decisions||[]; a.decisions.push(''); render(); });
+    const delTop = h('button',{},['TOP löschen']);
+    bindButton(delTop, ()=>{ state.agenda.splice(i,1); render(); });
+    c.appendChild(h('div',{class:'card'},[h('h2',{html:'TOP '+(i+1)}), title, notes, decWrap, addDec, delTop]));
+  });
+}
+function decisionsEditor(){
+  const c = el('decisions'); c.innerHTML='';
+  (state.decisions||[]).forEach((d, i)=>{
+    const row = h('div',{class:'grid2'});
+    const inp = h('input',{placeholder:'Beschluss', value:d});
+    inp.addEventListener('input',()=>{ state.decisions[i]=inp.value; preview(); });
+    const del = h('button',{},['Löschen']);
+    bindButton(del, ()=>{ state.decisions.splice(i,1); render(); });
+    row.appendChild(inp);
+    c.appendChild(h('div',{class:'list'},[row, del]));
+  });
+}
+function tasksEditor(){
+  const c = el('tasks'); c.innerHTML='';
+  state.tasks.forEach((t, i)=>{
+    const row = h('div',{class:'grid3'});
+    const who=h('input',{placeholder:'Wer', value:t.who||''});
+    const what=h('input',{placeholder:'Was', value:t.what||''});
+    const due=h('input',{type:'date', value:t.due||''});
+    who.addEventListener('input',()=>{ t.who=who.value; preview(); });
+    what.addEventListener('input',()=>{ t.what=what.value; preview(); });
+    due.addEventListener('input',()=>{ t.due=due.value; preview(); });
+    const del=h('button',{},['Löschen']);
+    bindButton(del, ()=>{ state.tasks.splice(i,1); render(); });
+    row.appendChild(who); row.appendChild(what); row.appendChild(due);
+    c.appendChild(h('div',{class:'list'},[row, del]));
+  });
+}
+function attachmentsEditor(){
+  const c = el('attachments'); c.innerHTML='';
+  (state.attachments||[]).forEach((a, i)=>{
+    const row = h('div',{class:'grid2'});
+    const label=h('input',{placeholder:'Bezeichnung', value:a.label||''});
+    const url=h('input',{placeholder:'URL oder Dateiname', value:a.url||a.filename||''});
+    label.addEventListener('input',()=>{ a.label=label.value; preview(); });
+    url.addEventListener('input',()=>{ a.url=url.value; preview(); });
+    const del = h('button',{},['Löschen']);
+    bindButton(del, ()=>{ state.attachments.splice(i,1); render(); });
+    row.appendChild(label); row.appendChild(url);
+    c.appendChild(h('div',{class:'list'},[row, del]));
+  });
+}
+
+function renderMarkdown(){
+  const p = state;
+  const header = `*Protokoll ${BODY_LABEL[p.body]} ${p.unitName?('– '+p.unitName):''} – ${MEETING_LABEL[p.meetingType]}${p.sequence?(' ('+p.sequence+')'):''}* ` +
+                 `${[p.date, p.startTime? p.startTime : '', p.location? p.location : ''].filter(Boolean).join(' · ')}`.trim();
+  const roleLine = [
+    p.minuteTaker?.name ? `Protokoll: ${p.minuteTaker.name}${p.minuteTaker.role?(' ('+p.minuteTaker.role+')'):''}` : '',
+    (['MV','DV','MDV'].includes(p.meetingType) && p.chair?.name) ? `Versammlungsleiter: ${p.chair.name}` : ''
+  ].filter(Boolean).join('\n');
+  const list = arr => (arr && arr.length) ? arr.map(x=>`- ${x.name}${x.role?(' ('+x.role+')'):''}`).join('\n') : '';
+  const agenda = (p.agenda||[]).map((a, i)=>{
+    const dec = (a.decisions&&a.decisions.length) ? `\n*Entscheidungen:*\n${a.decisions.map(d=>`- ${d}`).join('\n')}` : '';
+    return `*TOP ${i+1}: ${a.title||''}*\n${a.notes||''}${dec}`.trim();
+  }).join('\n\n');
+  const decisions = (p.decisions&&p.decisions.length) ? `\n*Beschlüsse*\n${p.decisions.map(d=>`- ${d}`).join('\n')}` : '';
+  const tasks = (p.tasks&&p.tasks.length) ? `\n*Aufgaben*\n${p.tasks.map(t=>`- ${t.who}: ${t.what}${t.due?(' (bis '+t.due+')'):''}`).join('\n')}` : '';
+  const attachments = (p.attachments&&p.attachments.length) ? `\n*Anhänge & Verweise*\n${p.attachments.map(a=>`- ${a.label}${a.url?(' – '+a.url):a.filename?(' – '+a.filename):''}`).join('\n')}` : '';
+  const next = (p.nextMeeting&&(p.nextMeeting.date||p.nextMeeting.place||p.nextMeeting.time)) ? `\n*Nächstes Treffen*\n${[p.nextMeeting.date||'', p.nextMeeting.time||'', p.nextMeeting.place||'', p.nextMeeting.type?MEETING_LABEL[p.nextMeeting.type]:''].filter(Boolean).join(' · ')}` : '';
+  const formal = (['MV','DV','MDV'].includes(p.meetingType) && p.formal) ?
+    [`*Formalitäten*`, p.formal.quorumEstablished ? '- Beschlussfähigkeit festgestellt' : '', p.formal.elections ? '- Wahlen durchgeführt' : '']
+    .filter(Boolean).join('\n') : '';
+  return [header, roleLine,
+    (p.attendees?.length?`*Anwesend*\n${list(p.attendees)}`:''),
+    (p.excused?.length?`*Entschuldigt*\n${list(p.excused)}`:''),
+    (p.guests?.length?`*Gäste*\n${list(p.guests)}`:''),
+    (p.host?.name?`*Gastgeber*\n- ${p.host.name}`:''),
+    formal, agenda, decisions, tasks, attachments, next,
+    p.closingNote
+  ].filter(Boolean).join('\n\n').trim();
+}
+
+function preview(){ el('preview').textContent = renderMarkdown(); save(); }
+
+function render(){
+  el('chairBox').style.display = (['MV','DV','MDV'].includes(state.meetingType)) ? 'block' : 'none';
+  el('formalCard').style.display = (['MV','DV','MDV'].includes(state.meetingType)) ? 'block' : 'none';
+  peopleEditor('attendees', state.attendees);
+  peopleEditor('excused', state.excused);
+  peopleEditor('guests', state.guests);
+  agendaEditor();
+  decisionsEditor();
+  tasksEditor();
+  attachmentsEditor();
+  preview();
+}
+
+// Binding helpers
+function bindInput(id, path){
+  const e = el(id);
+  const keys = path.split('.');
+  // init
+  let ref = state; for(let i=0;i<keys.length-1;i++){ if(!ref[keys[i]]) ref[keys[i]]={}; ref = ref[keys[i]]; }
+  e.value = ref[keys[keys.length-1]] || '';
+  e.addEventListener('input', ()=>{
+    ref = state; for(let i=0;i<keys.length-1;i++){ if(!ref[keys[i]]) ref[keys[i]]={}; ref = ref[keys[i]]; }
+    ref[keys[keys.length-1]] = e.value;
+    preview();
+  });
+}
+function bindSelect(id, path, onChange){
+  const e = el(id);
+  const keys = path.split('.');
+  let ref = state; for(let i=0;i<keys.length-1;i++){ if(!ref[keys[i]]) ref[keys[i]]={}; ref = ref[keys[i]]; }
+  e.value = ref[keys[keys.length-1]] || '';
+  e.addEventListener('change', ()=>{
+    ref = state; for(let i=0;i<keys.length-1;i++){ if(!ref[keys[i]]) ref[keys[i]]={}; ref = ref[keys[i]]; }
+    ref[keys[keys.length-1]] = e.value;
+    if(onChange) onChange(e.value);
+    preview();
+  });
+}
+
+// Bind header fields
+bindSelect('body', 'body', ()=>render());
+bindSelect('meetingType', 'meetingType', ()=>render());
+bindInput('unitName', 'unitName');
+bindInput('sequence', 'sequence');
+bindInput('date', 'date');
+bindInput('startTime', 'startTime');
+bindInput('endTime', 'endTime');
+bindInput('location', 'location');
+bindInput('minuteName', 'minuteTaker.name');
+bindInput('minuteRole', 'minuteTaker.role');
+bindInput('chairName', 'chair.name');
+bindInput('chairRole', 'chair.role');
+bindInput('hostName', 'host.name');
+bindInput('hostRole', 'host.role');
+bindInput('nextDate', 'nextMeeting.date');
+bindInput('nextTime', 'nextMeeting.time');
+bindInput('nextPlace', 'nextMeeting.place');
+bindSelect('nextType', 'nextMeeting.type');
+bindInput('closingNote', 'closingNote');
+
+// Sync header inputs with current state
+function syncHeaderControls(){
+  const map = {
+    body:state.body, unitName:state.unitName, meetingType:state.meetingType, sequence:state.sequence,
+    date:state.date, startTime:state.startTime, endTime:state.endTime, location:state.location,
+    minuteName:state.minuteTaker.name||'', minuteRole:state.minuteTaker.role||'',
+    chairName:state.chair.name||'', chairRole:state.chair.role||'',
+    hostName:state.host.name||'', hostRole:state.host.role||'',
+    nextDate:state.nextMeeting.date||'', nextTime:state.nextMeeting.time||'',
+    nextPlace:state.nextMeeting.place||'', nextType:state.nextMeeting.type||'CLUBABEND',
+    closingNote:state.closingNote||''
+  };
+  Object.entries(map).forEach(([id,val])=>{ const node = el(id); if(node) node.value = val; });
+}
+
+// Presets
+function preset(name){
+  const P = {
+    'Clubabend': { ...EMPTY, unitName:'Lions Club Lübeck-Trave', meetingType:'CLUBABEND',
+      agenda:[{title:'Begrüßung'},{title:'Berichte'},{title:'Projekte'},{title:'Verschiedenes'}] },
+    'Mitgliederversammlung': { ...EMPTY, unitName:'Lions Club Lübeck-Trave', meetingType:'MV',
+      formal:{quorumEstablished:true,elections:false},
+      agenda:[{title:'Eröffnung & Beschlussfähigkeit'},{title:'Genehmigung der Tagesordnung'},{title:'Kassenbericht & Kassenprüfung'},{title:'Entlastung des Vorstands'},{title:'Wahlen'},{title:'Anträge'}] },
+    'Zonensitzung': { ...EMPTY, body:'ZONE', unitName:'', meetingType:'ZONENSITZUNG',
+      agenda:[{title:'Begrüßung durch ZCH'},{title:'Vorstellungen / Gäste / Leos'},{title:'Cluberichte'},{title:'Aktivitäten & Termine'}] },
+    'Außentermin': { ...EMPTY, unitName:'Lions Club Lübeck-Trave', meetingType:'AUSSENTERMIN',
+      agenda:[{title:'Begrüßung & Einleitung'},{title:'Besichtigung / Programmpunkte'},{title:'Austausch / Diskussion'}] },
+  };
+  return name && P[name] ? JSON.parse(JSON.stringify(P[name])) : null;
+}
+bindSelect('preset','preset', (v)=>{
+  const p = preset(v); if(p){ state = p; syncHeaderControls(); render(); }
+});
+el('fileInput').addEventListener('change', ()=>{
+  const f = el('fileInput').files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{ state = {...state, ...JSON.parse(String(r.result))}; render(); }catch{ alert('Ungültige JSON-Datei'); } };
+  r.readAsText(f);
+});
+bindButton(el('printBtn'), ()=>{
+  const w = window.open('', '_blank');
+  if(!w){ alert('Popups erlauben, um zu drucken.'); return; }
+  w.document.write(`<!doctype html><meta charset='utf-8'><title>Protokoll</title><pre>${escapeHtml(el('preview').textContent)}</pre>`);
+  w.document.close(); w.focus(); w.print();
+});
+bindButton(el('resetBtn'), ()=>{
+  if(confirm('Willst du wirklich das Formular zurücksetzen? Alle Eingaben gehen verloren.')){
+    state = JSON.parse(JSON.stringify(EMPTY));
+    syncHeaderControls();
+    render();
+  }
+});
+
+// NEW: Add-person buttons wiring (attendees/excused/guests)
+document.querySelectorAll('button[data-add]').forEach(btn=>{
+  bindButton(btn, ()=>{
+    const key = btn.getAttribute('data-add');
+    if(!Array.isArray(state[key])) state[key] = [];
+    state[key].push({name:'', role:''});
+    render();
+  });
+});
+
+// NEW: Add buttons for TOP/Beschluss/Aufgabe/Anhang
+bindButton(el('addTop'), ()=>{ state.agenda.push({title:'', notes:'', decisions:[]}); render(); });
+bindButton(el('addDecision'), ()=>{ state.decisions.push(''); render(); });
+bindButton(el('addTask'), ()=>{ state.tasks.push({who:'', what:'', due:''}); render(); });
+bindButton(el('addAttachment'), ()=>{ state.attachments.push({label:'', url:''}); render(); });
+
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// Initialize values
+(function initFields(){
+  el('body').value = state.body;
+  el('unitName').value = state.unitName || 'Lions Club Lübeck-Trave';
+  el('meetingType').value = state.meetingType;
+  el('sequence').value = state.sequence || '';
+  el('date').value = state.date;
+  el('startTime').value = state.startTime || '';
+  el('endTime').value = state.endTime || '';
+  el('location').value = state.location || '';
+  el('minuteName').value = state.minuteTaker.name || '';
+  el('minuteRole').value = state.minuteTaker.role || 'Protokollführer';
+  el('chairName').value = state.chair.name || '';
+  el('chairRole').value = state.chair.role || '';
+  el('hostName').value = state.host.name || '';
+  el('hostRole').value = state.host.role || 'Gastgeber';
+  el('nextDate').value = state.nextMeeting.date || '';
+  el('nextTime').value = state.nextMeeting.time || '';
+  el('nextPlace').value = state.nextMeeting.place || '';
+  el('nextType').value = state.nextMeeting.type || 'CLUBABEND';
+})();
+
+render();
+</script>
+</body>
+</html>
